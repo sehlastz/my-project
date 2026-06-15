@@ -16,7 +16,7 @@ export const localeFlags: Record<Locale, string> = {
 // Full UI dictionary for both locales.
 export const dict = {
   az: {
-    brand: "Lingua Studio",
+    brand: "Shahla Academy",
     tagline: "İngilis dili məktəbi",
     nav: {
       home: "Ana səhifə",
@@ -270,7 +270,7 @@ export const dict = {
   },
 
   ru: {
-    brand: "Lingua Studio",
+    brand: "Shahla Academy",
     tagline: "Школа английского языка",
     nav: {
       home: "Главная",

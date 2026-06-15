@@ -3,7 +3,7 @@ import "./globals.css";
 import { I18nProvider } from "./providers";
 
 export const metadata: Metadata = {
-  title: "Lingua Studio — İngilis & Rus dili kursları",
+  title: "Shahla Academy — İngilis & Rus dili kursları",
   description:
     "Premium onlayn ingilis və rus dili məktəbi. Qrup və fərdi dərslər, sınaq dərsi, tələbələr üçün şəxsi kabinet. Cambridge & British Council üslubunda peşəkar təlim.",
   keywords: [
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "rus dili kursu",
     "online english",
     "IELTS",
-    "Lingua Studio",
+    "Shahla Academy",
   ],
 };
 

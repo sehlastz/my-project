@@ -1,4 +1,4 @@
-# 🌍 Lingua Studio — İngilis & Rus dili kursu saytı
+# 🌍 Shahla Academy — İngilis & Rus dili kursu saytı
 
 Müasir, premium və tam responsive **iki dilli (Azərbaycan / Rus)** dil kursu saytı.
 Marketinq səhifəsi + sınaq dərsi rezervasiyası (1 AZN ödəniş) + tələbələr üçün

@@ -9,6 +9,12 @@ export default function Footer() {
   const { t, locale } = useI18n();
   const year = new Date().getFullYear();
 
+  const socials = [
+    { url: site.social.instagram, label: "Instagram", Icon: InstagramIcon, hover: "hover:text-[#E1306C]" },
+    { url: site.social.tiktok, label: "TikTok", Icon: TikTokIcon, hover: "hover:text-ink" },
+    { url: site.social.youtube, label: "YouTube", Icon: YouTubeIcon, hover: "hover:text-[#FF0000]" },
+  ].filter((s) => s.url);
+
   return (
     <footer className="mt-10 border-t border-slate-100 bg-gradient-to-b from-white to-brand-50/40">
       <div className="container-page py-14">
@@ -32,7 +38,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
               <li><a href="/#courses" className="hover:text-brand-700">{t.nav.courses}</a></li>
               <li><a href="/#trial" className="hover:text-brand-700">{t.nav.trial}</a></li>
-              <li><a href="/#why" className="hover:text-brand-700">{t.nav.why}</a></li>
+              <li><Link href="/articles" className="hover:text-brand-700">{t.nav.articles}</Link></li>
               <li><Link href="/login" className="hover:text-brand-700">{t.nav.cabinet}</Link></li>
             </ul>
           </div>
@@ -64,33 +70,18 @@ export default function Footer() {
               {t.footer.follow}
             </h4>
             <div className="mt-4 flex gap-3">
-              <a
-                href={site.social.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink-soft shadow-card transition-all hover:-translate-y-1 hover:text-[#E1306C]"
-              >
-                <InstagramIcon />
-              </a>
-              <a
-                href={site.social.tiktok}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok"
-                className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink-soft shadow-card transition-all hover:-translate-y-1 hover:text-ink"
-              >
-                <TikTokIcon />
-              </a>
-              <a
-                href={site.social.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink-soft shadow-card transition-all hover:-translate-y-1 hover:text-[#FF0000]"
-              >
-                <YouTubeIcon />
-              </a>
+              {socials.map(({ url, label, Icon, hover }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink-soft shadow-card transition-all hover:-translate-y-1 ${hover}`}
+                >
+                  <Icon />
+                </a>
+              ))}
             </div>
           </div>
         </div>

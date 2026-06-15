@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "./providers";
 import Navbar from "@/components/Navbar";
@@ -7,8 +8,31 @@ import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ScrollReveal from "@/components/ScrollReveal";
 
+type ArticleListItem = {
+  id: number;
+  title: string;
+  category: string | null;
+  excerpt: string | null;
+};
+
 export default function HomePage() {
   const { t } = useI18n();
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const [articles, setArticles] = useState<ArticleListItem[]>([]);
+
+  useEffect(() => {
+    fetch("/api/pricing")
+      .then((r) => r.json())
+      .then((d) => setPrices(d.prices || {}))
+      .catch(() => {});
+    fetch("/api/articles")
+      .then((r) => r.json())
+      .then((d) => setArticles((d.articles || []).slice(0, 3)))
+      .catch(() => {});
+  }, []);
+
+  const priceFor = (key?: string, fallback?: string) =>
+    key && prices[key] ? `${prices[key]} AZN` : fallback || "";
 
   return (
     <>
@@ -122,7 +146,9 @@ export default function HomePage() {
                     </p>
                     <div className="mt-auto pt-5">
                       <div className="flex items-end gap-1">
-                        <span className="text-2xl font-extrabold text-brand-600">{c.price}</span>
+                        <span className="text-2xl font-extrabold text-brand-600">
+                          {priceFor(c.key, c.price)}
+                        </span>
                         <span className="pb-1 text-sm text-ink-muted">{t.courses.perMonth}</span>
                       </div>
                       <a href="#trial" className="btn-primary mt-4 w-full">
@@ -235,6 +261,50 @@ export default function HomePage() {
                   </div>
                 </ScrollReveal>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ARTICLES (public) */}
+        <section id="articles" className="section bg-gradient-to-b from-white to-brand-50/30">
+          <div className="container-page">
+            <ScrollReveal className="text-center">
+              <span className="eyebrow">{t.articles.icon} {t.nav.articles}</span>
+              <h2 className="h-section mt-4">{t.articles.title}</h2>
+              <p className="mx-auto mt-3 max-w-2xl text-ink-soft">{t.articles.subtitle}</p>
+            </ScrollReveal>
+
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {articles.length === 0 ? (
+                <p className="col-span-full rounded-2xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-ink-muted">
+                  {t.articles.empty}
+                </p>
+              ) : (
+                articles.map((a, i) => (
+                  <ScrollReveal key={a.id} delay={i * 90}>
+                    <Link href={`/articles/${a.id}`} className="card card-hover flex h-full flex-col">
+                      {a.category && (
+                        <span className="mb-3 w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+                          {a.category}
+                        </span>
+                      )}
+                      <h3 className="text-lg font-bold leading-snug text-ink">{a.title}</h3>
+                      {a.excerpt && (
+                        <p className="mt-2 line-clamp-3 text-sm text-ink-soft">{a.excerpt}</p>
+                      )}
+                      <span className="mt-auto pt-4 text-sm font-semibold text-brand-600">
+                        {t.articles.readMore} →
+                      </span>
+                    </Link>
+                  </ScrollReveal>
+                ))
+              )}
+            </div>
+
+            <div className="mt-10 text-center">
+              <Link href="/articles" className="btn-ghost">
+                {t.articles.viewAll} →
+              </Link>
             </div>
           </div>
         </section>

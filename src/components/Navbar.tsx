@@ -22,6 +22,7 @@ export default function Navbar() {
     { href: "/#trial", label: t.nav.trial },
     { href: "/#why", label: t.nav.why },
     { href: "/#skills", label: t.nav.skills },
+    { href: "/articles", label: t.nav.articles },
   ];
 
   return (

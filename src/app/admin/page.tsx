@@ -6,9 +6,24 @@ import Link from "next/link";
 import { useI18n } from "../providers";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
-type Tab = "materials" | "students" | "groups" | "homework" | "reservations" | "schedule";
+type Tab =
+  | "materials"
+  | "students"
+  | "groups"
+  | "homework"
+  | "reservations"
+  | "schedule"
+  | "prices"
+  | "articles";
 
 const SECTIONS = ["library", "reading", "listening", "videos", "worksheets", "speaking"];
+
+const PRICE_FIELDS = [
+  { key: "price_group", icon: "📚" },
+  { key: "price_individual", icon: "👤" },
+  { key: "price_russian_group", icon: "🇷🇺" },
+  { key: "price_russian_individual", icon: "🇷🇺" },
+] as const;
 
 export default function AdminPage() {
   const { t } = useI18n();
@@ -22,18 +37,23 @@ export default function AdminPage() {
     homework: [],
     reservations: [],
     schedule: [],
+    articles: [],
   });
+  const [prices, setPrices] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
   async function refresh() {
-    const [materials, students, groups, homework, reservations, schedule] = await Promise.all([
-      fetch("/api/materials").then((r) => r.json()),
-      fetch("/api/students").then((r) => r.json()),
-      fetch("/api/groups").then((r) => r.json()),
-      fetch("/api/homework").then((r) => r.json()),
-      fetch("/api/reservations").then((r) => r.json()),
-      fetch("/api/schedule").then((r) => r.json()),
-    ]);
+    const [materials, students, groups, homework, reservations, schedule, articles, pricing] =
+      await Promise.all([
+        fetch("/api/materials").then((r) => r.json()),
+        fetch("/api/students").then((r) => r.json()),
+        fetch("/api/groups").then((r) => r.json()),
+        fetch("/api/homework").then((r) => r.json()),
+        fetch("/api/reservations").then((r) => r.json()),
+        fetch("/api/schedule").then((r) => r.json()),
+        fetch("/api/articles").then((r) => r.json()),
+        fetch("/api/pricing").then((r) => r.json()),
+      ]);
     setData({
       materials: materials.materials || [],
       students: students.students || [],
@@ -41,7 +61,9 @@ export default function AdminPage() {
       homework: homework.homework || [],
       reservations: reservations.reservations || [],
       schedule: schedule.schedule || [],
+      articles: articles.articles || [],
     });
+    setPrices(pricing.prices || {});
   }
 
   useEffect(() => {
@@ -94,6 +116,19 @@ export default function AdminPage() {
     refresh();
   }
 
+  async function deleteArticle(id: number) {
+    await fetch(`/api/articles/${id}`, { method: "DELETE" });
+    refresh();
+  }
+
+  async function savePrices(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const body: Record<string, string> = {};
+    for (const f of PRICE_FIELDS) body[f.key] = String(fd.get(f.key) || "");
+    await postJson("/api/pricing", body);
+  }
+
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center text-ink-muted">
@@ -109,6 +144,8 @@ export default function AdminPage() {
     { key: "homework", label: t.admin.tabs.homework, icon: "📅" },
     { key: "reservations", label: t.admin.tabs.reservations, icon: "🎓" },
     { key: "schedule", label: t.admin.tabs.schedule, icon: "🗓️" },
+    { key: "prices", label: t.admin.tabs.prices, icon: "💰" },
+    { key: "articles", label: t.admin.tabs.articles, icon: "📰" },
   ];
 
   return (
@@ -147,9 +184,11 @@ export default function AdminPage() {
             >
               <span>{tb.icon}</span>
               {tb.label}
-              <span className="rounded-full bg-black/10 px-2 text-xs">
-                {data[tb.key].length}
-              </span>
+              {data[tb.key] && (
+                <span className="rounded-full bg-black/10 px-2 text-xs">
+                  {data[tb.key].length}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -475,6 +514,125 @@ export default function AdminPage() {
                     <div>
                       <div className="font-semibold text-ink">🗓️ {s.title}</div>
                       <div className="text-xs text-ink-muted">{s.day} · {s.time} · {s.type}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* PRICES */}
+          {tab === "prices" && (
+            <div className="max-w-2xl">
+              <form onSubmit={savePrices} className="card space-y-5">
+                <div>
+                  <h3 className="text-lg font-bold text-ink">💰 {t.admin.pricesTitle}</h3>
+                  <p className="mt-1 text-sm text-ink-muted">{t.admin.pricesNote}</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {PRICE_FIELDS.map((f) => (
+                    <div key={f.key}>
+                      <label className="field-label">
+                        {f.icon}{" "}
+                        {t.courses.items.find((c) => c.key === f.key)?.name || f.key}
+                      </label>
+                      <div className="relative">
+                        <input
+                          name={f.key}
+                          type="number"
+                          min={0}
+                          defaultValue={prices[f.key] ?? ""}
+                          className="field pr-14"
+                          required
+                        />
+                        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-muted">
+                          AZN
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button disabled={busy} className="btn-primary w-full sm:w-auto">
+                  {busy ? t.admin.saving : t.admin.save}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* ARTICLES (public) */}
+          {tab === "articles" && (
+            <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = e.currentTarget;
+                  const fd = new FormData(f);
+                  postJson(
+                    "/api/articles",
+                    {
+                      title: fd.get("title"),
+                      category: fd.get("category"),
+                      excerpt: fd.get("excerpt"),
+                      content: fd.get("content"),
+                    },
+                    f
+                  );
+                }}
+                className="card h-fit space-y-4"
+              >
+                <h3 className="text-lg font-bold text-ink">📰 {t.admin.articlesTitle}</h3>
+                <div>
+                  <label className="field-label">{t.admin.articleTitle}</label>
+                  <input name="title" className="field" required />
+                </div>
+                <div>
+                  <label className="field-label">{t.admin.articleCategory}</label>
+                  <input name="category" className="field" list="article-cats" />
+                  <datalist id="article-cats">
+                    <option value="Qaydalar" />
+                    <option value="Sözlər arasında fərq" />
+                    <option value="Dil öyrənmə məsləhətləri" />
+                    <option value="Qrammatika" />
+                    <option value="Vocabulary" />
+                  </datalist>
+                </div>
+                <div>
+                  <label className="field-label">{t.admin.articleExcerpt}</label>
+                  <textarea name="excerpt" className="field" rows={2} />
+                </div>
+                <div>
+                  <label className="field-label">{t.admin.articleContent}</label>
+                  <textarea name="content" className="field" rows={8} required />
+                </div>
+                <button disabled={busy} className="btn-primary w-full">
+                  {busy ? t.admin.saving : t.admin.publish}
+                </button>
+              </form>
+
+              <div className="space-y-3">
+                {data.articles.map((a) => (
+                  <div key={a.id} className="card flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-ink">📰 {a.title}</div>
+                      <div className="text-xs text-ink-muted">
+                        {a.category || "—"} · {a.created_at?.slice(0, 10)}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <a
+                        href={`/articles/${a.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-brand-300"
+                      >
+                        {t.cabinet.open}
+                      </a>
+                      <button
+                        onClick={() => deleteArticle(a.id)}
+                        className="rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                      >
+                        {t.admin.delete}
+                      </button>
                     </div>
                   </div>
                 ))}

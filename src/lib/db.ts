@@ -87,10 +87,59 @@ function init(): DatabaseSync {
       type TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    -- Generic key/value store (used for editable course prices).
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
+    -- Public articles: rules, word differences, language-learning tips, etc.
+    CREATE TABLE IF NOT EXISTS articles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      category TEXT,
+      excerpt TEXT,
+      content TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   seed(db);
+  seedDefaults(db);
   return db;
+}
+
+// Default course prices (AZN per month) — keyed by course slug so the admin can
+// edit them from the site. Idempotent: only inserts missing keys.
+export const PRICE_KEYS = [
+  "price_group",
+  "price_individual",
+  "price_russian_group",
+  "price_russian_individual",
+] as const;
+
+function seedDefaults(db: DatabaseSync) {
+  const defaults: Record<string, string> = {
+    price_group: "80",
+    price_individual: "150",
+    price_russian_group: "60",
+    price_russian_individual: "120",
+  };
+  const ins = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)");
+  for (const [k, v] of Object.entries(defaults)) ins.run(k, v);
+
+  const artCount = db.prepare("SELECT COUNT(*) AS c FROM articles").get() as { c: number };
+  if (artCount.c === 0) {
+    db.prepare(
+      "INSERT INTO articles (title, category, excerpt, content) VALUES (?,?,?,?)"
+    ).run(
+      "“Make” və “Do” arasındakı fərq",
+      "Sözlər arasında fərq",
+      "İngilis dilində ən çox qarışdırılan iki feil — make və do — nə zaman işlənir?",
+      "İngilis dilində “make” və “do” feilləri tez-tez qarışdırılır.\n\n• DO — bir fəaliyyət, iş və ya tapşırıq haqqında danışarkən: do homework, do the dishes, do a job.\n\n• MAKE — bir şey yaratmaq, istehsal etmək mənasında: make a cake, make a decision, make a mistake.\n\nMəsləhət: nəticə (yaradılan bir şey) varsa — “make”; proses və ya vəzifə varsa — “do”."
+    );
+  }
 }
 
 export function hashPassword(password: string, salt?: string) {

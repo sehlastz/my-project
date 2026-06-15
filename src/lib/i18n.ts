@@ -24,6 +24,7 @@ export const dict = {
       trial: "Sınaq dərsi",
       why: "Niyə biz?",
       skills: "Bacarıqlar",
+      articles: "Məqalələr",
       cabinet: "Şəxsi kabinet",
       login: "Daxil ol",
       logout: "Çıxış",
@@ -52,6 +53,7 @@ export const dict = {
       enroll: "Müraciət et",
       items: [
         {
+          key: "price_group",
           icon: "📚",
           name: "Qrup dərsləri",
           schedule: ["Həftədə 2 dəfə", "Hər dərs 90 dəqiqə"],
@@ -60,6 +62,7 @@ export const dict = {
           tag: "Ən populyar",
         },
         {
+          key: "price_individual",
           icon: "👤",
           name: "Fərdi dərslər",
           schedule: ["Həftədə 2 dəfə", "Hər dərs 60 dəqiqə"],
@@ -68,6 +71,7 @@ export const dict = {
           tag: "Fərdi diqqət",
         },
         {
+          key: "price_russian_group",
           icon: "🇷🇺",
           name: "Rus dili – Qrup",
           schedule: ["Həftədə 2 dəfə", "Hər dərs 90 dəqiqə"],
@@ -76,6 +80,7 @@ export const dict = {
           tag: "Русский язык",
         },
         {
+          key: "price_russian_individual",
           icon: "🇷🇺",
           name: "Rus dili – Fərdi",
           schedule: ["Həftədə 2 dəfə", "Hər dərs 60 dəqiqə"],
@@ -163,6 +168,19 @@ export const dict = {
         "🏆 Progress Tracking",
       ],
     },
+    articles: {
+      icon: "📰",
+      title: "Faydalı məqalələr",
+      subtitle:
+        "Qaydalar, sözlər arasındakı fərqlər və dil öyrənmə üzrə məsləhətlər — hamıya açıqdır.",
+      publicBadge: "Hamıya açıq",
+      readMore: "Ətraflı oxu",
+      all: "Hamısı",
+      empty: "Hələ məqalə yoxdur.",
+      back: "Məqalələrə qayıt",
+      latest: "Son məqalələr",
+      viewAll: "Bütün məqalələr",
+    },
     footer: {
       about:
         "Premium onlayn ingilis və rus dili məktəbi. Cambridge və British Council üslubunda peşəkar təlim.",
@@ -226,7 +244,17 @@ export const dict = {
         homework: "Ev tapşırıqları",
         reservations: "Rezervasiyalar",
         schedule: "Dərs cədvəli",
+        prices: "Qiymətlər",
+        articles: "Məqalələr",
       },
+      pricesTitle: "Kurs qiymətlərini yenilə (AZN / ay)",
+      pricesNote: "Burada dəyişdiyiniz qiymətlər dərhal ana səhifədə əks olunur.",
+      articlesTitle: "Məqalə əlavə et (hamıya açıq)",
+      articleTitle: "Məqalənin başlığı",
+      articleCategory: "Kateqoriya (məs: Qaydalar, Sözlər arasında fərq)",
+      articleExcerpt: "Qısa təsvir (siyahıda görünür)",
+      articleContent: "Məqalənin mətni",
+      publish: "Dərc et",
       addMaterial: "Material əlavə et",
       materialTitle: "Başlıq",
       materialDesc: "Təsvir",
@@ -278,6 +306,7 @@ export const dict = {
       trial: "Пробный урок",
       why: "Почему мы?",
       skills: "Навыки",
+      articles: "Статьи",
       cabinet: "Личный кабинет",
       login: "Войти",
       logout: "Выход",
@@ -306,6 +335,7 @@ export const dict = {
       enroll: "Оставить заявку",
       items: [
         {
+          key: "price_group",
           icon: "📚",
           name: "Групповые занятия",
           schedule: ["2 раза в неделю", "По 90 минут"],
@@ -314,6 +344,7 @@ export const dict = {
           tag: "Популярно",
         },
         {
+          key: "price_individual",
           icon: "👤",
           name: "Индивидуальные занятия",
           schedule: ["2 раза в неделю", "По 60 минут"],
@@ -322,6 +353,7 @@ export const dict = {
           tag: "Личное внимание",
         },
         {
+          key: "price_russian_group",
           icon: "🇷🇺",
           name: "Русский язык – Группа",
           schedule: ["2 раза в неделю", "По 90 минут"],
@@ -330,6 +362,7 @@ export const dict = {
           tag: "Русский язык",
         },
         {
+          key: "price_russian_individual",
           icon: "🇷🇺",
           name: "Русский язык – Индивидуально",
           schedule: ["2 раза в неделю", "По 60 минут"],
@@ -417,6 +450,19 @@ export const dict = {
         "🏆 Прогресс",
       ],
     },
+    articles: {
+      icon: "📰",
+      title: "Полезные статьи",
+      subtitle:
+        "Правила, разница между словами и советы по изучению языка — открыто для всех.",
+      publicBadge: "Открыто для всех",
+      readMore: "Читать далее",
+      all: "Все",
+      empty: "Пока нет статей.",
+      back: "К статьям",
+      latest: "Последние статьи",
+      viewAll: "Все статьи",
+    },
     footer: {
       about:
         "Премиальная онлайн-школа английского и русского языков. Профессиональное обучение в стиле Cambridge и British Council.",
@@ -480,7 +526,17 @@ export const dict = {
         homework: "Домашние задания",
         reservations: "Брони",
         schedule: "Расписание",
+        prices: "Цены",
+        articles: "Статьи",
       },
+      pricesTitle: "Обновить цены курсов (AZN / месяц)",
+      pricesNote: "Изменённые здесь цены сразу отображаются на главной странице.",
+      articlesTitle: "Добавить статью (для всех)",
+      articleTitle: "Заголовок статьи",
+      articleCategory: "Категория (напр: Правила, Разница между словами)",
+      articleExcerpt: "Краткое описание (видно в списке)",
+      articleContent: "Текст статьи",
+      publish: "Опубликовать",
       addMaterial: "Добавить материал",
       materialTitle: "Заголовок",
       materialDesc: "Описание",
